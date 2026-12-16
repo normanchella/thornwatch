@@ -4,6 +4,8 @@ A small, privacy-first download guard for macOS, built on ClamAV.
 
 Thornwatch watches the folders you choose (Downloads by default). When a file finishes arriving, it scans the file with ClamAV. If the file matches a known threat, Thornwatch moves it into a locked quarantine vault, sends a macOS notification in plain words, and logs the event. Nothing about your files ever leaves the machine.
 
+It works alongside macOS's built-in protection (Gatekeeper, XProtect) and does not replace it. See [What it does not do](#what-it-does-not-do).
+
 ```
 $ thornwatch watch
 watching /Users/you/Downloads
@@ -15,9 +17,21 @@ holiday-notes.txt: no known threat found.
 
 *A real recording of the tool. Only the typing and the simulated download are staged (`docs/demo/record_demo.py` re-records it). Long waits are compressed; the first scan takes longer because the ClamAV engine starts cold.*
 
-## Why it exists
+## Why I built it
 
-I replaced a commercial antivirus with macOS's own protections (Gatekeeper, XProtect, SIP, the firewall) and wanted one extra layer I could read, audit and trust: something that does a small job, shows its working, and has no telemetry. Thornwatch is that layer. It is **not** an antivirus replacement. See [What it does not do](#what-it-does-not-do).
+Avast was one of the three apps I install on every new device. It felt like a necessity more than a choice, because I want some level of general security. But the pop-ups, the reminders to pay for Pro, and the constant quarantining of files I knew were safe (I had chosen to download them) kept getting in the way, and my processes got stuck because Avast had taken my files away. It annoyed me to the point where I started questioning to what extent the security was worth the inconvenience.
+
+So I asked myself what an antivirus is actually for. It detects files, malware and potential threats, and my Mac already has protection of that kind built in. Could I build additional tools on top of it, as security layers that give me some reassurance without telling me that everything I download is a potential threat?
+
+Curiosity got the better of me, so I built a small tool of my own to learn how security tools work. I also want more sovereignty over my technology, and I prefer artisan apps, as in my principles for Eterna, so understanding how to protect my own tech was part of the point.
+
+I started with the Downloads folder, because nearly every file enters my laptop that way. I learned what file events are, how tools detect patterns in files coming in, and what thresholds make something a potential threat, and I'm still tinkering with more. I decided the first tool should alert me to files coming into Downloads, because nothing protects me better than being told plainly that something is wrong or a file is potentially harmful, even through simple measures.
+
+This is for anyone tired of antivirus apps that keep nudging you to pay. If you'd rather trust the security built into your device and add small, modular layers on top that you can customise to your own work and setup, this might be the tool for you.
+
+I want to keep maintaining it and adding features. The aim is a portfolio of small, atomic security tools that work together as layers on my laptop, without annoying me into paying for something.
+
+*Built with AI help: Norm set the direction and made the decisions, and the code was written by his AI agent, Hermes.*
 
 ## What it does
 
