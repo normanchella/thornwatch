@@ -28,7 +28,10 @@ def build_plist() -> dict:
         "LowPriorityIO": True,
         "StandardOutPath": str(home / "watch.log"),
         "StandardErrorPath": str(home / "watch.log"),
-        "EnvironmentVariables": {"PATH": "/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin"},
+        "EnvironmentVariables": {
+            "PATH": "/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin",
+            "PYTHONUNBUFFERED": "1",  # otherwise launchd shows an empty log until the buffer fills
+        },
     }
 
 

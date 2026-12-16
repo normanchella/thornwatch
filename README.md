@@ -119,4 +119,4 @@ The suite has unit tests (reply parsing, debouncing, partial-file rules, quarant
 
 ## Licence
 
-Not yet chosen.
+MIT. See [LICENSE](LICENSE).
