@@ -11,6 +11,10 @@ free-pdf-editor.exe matches the known threat 'Eicar-Test-Signature'. Moved to qu
 holiday-notes.txt: no known threat found.
 ```
 
+![Thornwatch catching a simulated download](docs/demo/demo.gif)
+
+*A real recording of the tool. Only the typing and the simulated download are staged (`docs/demo/record_demo.py` re-records it). Long waits are compressed; the first scan takes longer because the ClamAV engine starts cold.*
+
 ## Why it exists
 
 I replaced a commercial antivirus with macOS's own protections (Gatekeeper, XProtect, SIP, the firewall) and wanted one extra layer I could read, audit and trust: something that does a small job, shows its working, and has no telemetry. Thornwatch is that layer. It is **not** an antivirus replacement. See [What it does not do](#what-it-does-not-do).
