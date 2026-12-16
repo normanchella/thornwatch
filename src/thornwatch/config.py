@@ -53,6 +53,7 @@ class Config:
     idle_timeout: int = 600  # seconds with no scans before the ClamAV engine is stopped
     max_file_mb: int = 200  # larger files are reported as skipped, never silently ignored
     notify: bool = True
+    check_signatures: bool = True  # also ask macOS whether it trusts downloaded .pkg/.dmg files
 
     @classmethod
     def load(cls) -> "Config":
@@ -63,7 +64,7 @@ class Config:
         data = tomllib.loads(path.read_text())
         if "watch_paths" in data:
             cfg.watch_paths = [Path(p).expanduser() for p in data["watch_paths"]]
-        for key in ("settle_seconds", "idle_timeout", "max_file_mb", "notify"):
+        for key in ("settle_seconds", "idle_timeout", "max_file_mb", "notify", "check_signatures"):
             if key in data:
                 setattr(cfg, key, data[key])
         return cfg

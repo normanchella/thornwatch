@@ -18,12 +18,13 @@ from . import config
 @dataclass
 class Verdict:
     path: Path
-    status: str  # clean | infected | skipped | error
+    status: str  # clean | caution | infected | skipped | error
     sha256: str = ""
     signature: str = ""
     detail: str = ""
     origin: list[str] = field(default_factory=list)
     quarantine_id: str = ""
+    scanned: bool = True  # False when ClamAV did not look at the file (too large)
 
 
 # --- event log -------------------------------------------------------------

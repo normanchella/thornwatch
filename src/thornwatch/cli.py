@@ -32,7 +32,7 @@ def _expand(paths: list[str]) -> list[Path]:
 def cmd_scan(args) -> int:
     guard = Guard(Config.load())
     files = _expand(args.paths)
-    counts = {"clean": 0, "infected": 0, "skipped": 0, "error": 0}
+    counts = {"clean": 0, "caution": 0, "infected": 0, "skipped": 0, "error": 0}
     try:
         for path in files:
             verdict = guard.inspect(path, quarantine=args.quarantine)
@@ -42,8 +42,8 @@ def cmd_scan(args) -> int:
     finally:
         guard.engine.stop()
     print(
-        f"\nScanned {len(files)} file(s): {counts['clean']} clean, {counts['infected']} infected, "
-        f"{counts['skipped']} skipped, {counts['error']} unreadable."
+        f"\nScanned {len(files)} file(s): {counts['clean']} clean, {counts['caution']} to check, "
+        f"{counts['infected']} infected, {counts['skipped']} skipped, {counts['error']} unreadable."
     )
     return 1 if counts["infected"] else (2 if counts["error"] else 0)
 

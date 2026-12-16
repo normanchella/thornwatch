@@ -25,6 +25,7 @@ I replaced a commercial antivirus with macOS's own protections (Gatekeeper, XPro
 - **Waits for downloads to finish.** Browser temp files (`.crdownload`, `.download`, hidden files) are ignored, and a file is only scanned once its size has stopped changing. A folder that is moved in whole (an unzipped app) has its contents scanned.
 - **Scans with ClamAV** through a private Unix socket. The ClamAV engine starts when a file arrives and stops after ten idle minutes, so its memory is not held all day.
 - **Quarantines** infected files in a vault (`0700` folder, files `0400`, no extension, no execute bit) with a JSON record of the original path, SHA-256, signature and download URL. Restoring never overwrites an existing file.
+- **Checks installers with Apple.** A `.pkg` or `.dmg` that ClamAV passes is also put to macOS's own signature and notarisation check (`spctl`). An unsigned one is not quarantined, since plenty of honest open-source tools are unsigned, but you get a plain heads-up. Installers too big for ClamAV (over 200 MB) still get this check, and the message says they were not virus-scanned.
 - **Explains itself.** Verdicts are one plain sentence, not an error code. Files it cannot scan (too large, unreadable) are reported, never silently passed.
 - **`thornwatch doctor`** checks the Mac's wider posture: Gatekeeper, SIP, XProtect version, firewall, FileVault, ClamAV and signature age.
 
@@ -64,6 +65,7 @@ settle_seconds = 2     # a file must stop changing this long before it is scanne
 idle_timeout = 600     # stop the ClamAV engine after this many idle seconds
 max_file_mb = 200
 notify = true
+check_signatures = true   # ask macOS whether it trusts downloaded .pkg/.dmg files
 ```
 
 macOS will ask once for permission to access Downloads the first time the agent runs.
@@ -85,6 +87,7 @@ macOS will ask once for permission to access Downloads the first time the agent 
 | `watcher.py` | FSEvents handler and the `Debouncer` that decides when a file is finished |
 | `clamd.py` | A minimal clamd client (INSTREAM over a Unix socket) and the on-demand engine lifecycle |
 | `guard.py` | Hash, scan, quarantine, log, notify; the plain-English `explain` |
+| `assess.py` | Apple's Gatekeeper verdict on installers, via `spctl` |
 | `store.py` | SQLite event log and the quarantine vault |
 | `doctor.py` | Posture checks |
 | `agent.py` | launchd login agent |
@@ -112,12 +115,12 @@ Being straight about limits matters more in a security tool than anywhere else.
 .venv/bin/pytest
 ```
 
-The suite has unit tests (reply parsing, debouncing, partial-file rules, quarantine round-trips) and integration tests that run a real ClamAV against the standard EICAR test string. The integration tests skip themselves if ClamAV is not installed. The EICAR string is assembled at runtime so this repository does not trip other scanners.
+The suite has unit tests (reply parsing, debouncing, partial-file rules, quarantine round-trips, signature-verdict parsing) and integration tests that run a real ClamAV against the standard EICAR test string. The integration tests skip themselves if ClamAV is not installed. The EICAR string is assembled at runtime so this repository does not trip other scanners.
 
 ## Roadmap
 
 - Optional VirusTotal hash lookup (hash only, never the file; off by default)
-- Gatekeeper assessment of downloaded apps and installers, to flag unsigned ones
+- Gatekeeper assessment of downloaded `.app` bundles (installers are done)
 - YARA rules for local custom detections
 - A menu bar status item
 

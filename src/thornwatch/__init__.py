@@ -1,3 +1,3 @@
 """Thornwatch: a small, privacy-first download guard for macOS, built on ClamAV."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
