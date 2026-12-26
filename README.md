@@ -41,6 +41,7 @@ I want to keep maintaining it and adding features. The aim is a portfolio of sma
 - **Quarantines** infected files in a vault (`0700` folder, files `0400`, no extension, no execute bit) with a JSON record of the original path, SHA-256, signature and download URL. Restoring never overwrites an existing file.
 - **Checks installers with Apple.** A `.pkg` or `.dmg` that ClamAV passes is also put to macOS's own signature and notarisation check (`spctl`). An unsigned one is not quarantined, since plenty of honest open-source tools are unsigned, but you get a plain heads-up. Installers too big for ClamAV (over 200 MB) still get this check, and the message says they were not virus-scanned.
 - **Explains itself.** Verdicts are one plain sentence, not an error code. Files it cannot scan (too large, unreadable) are reported, never silently passed.
+- **Tries again.** If the watcher cannot scan a download (ClamAV slow to start, say), it sends one notification for the outage and retries the file up to three times, ten minutes apart. Pending retries are forgotten if Thornwatch restarts.
 - **`thornwatch doctor`** checks the Mac's wider posture: Gatekeeper, SIP, XProtect version, firewall, FileVault, ClamAV and signature age.
 
 ## Install

@@ -12,8 +12,11 @@ from watchdog.events import FileSystemEventHandler
 from watchdog.observers import Observer
 
 from .guard import Guard, explain
+from .notify import notify
 
 PARTIAL_SUFFIXES = {".download", ".crdownload", ".part", ".partial", ".tmp", ".opdownload"}
+RETRY_DELAY = 600  # seconds before a file that could not be scanned is tried again
+RETRY_LIMIT = 3
 
 
 def is_partial(path: str) -> bool:
@@ -94,17 +97,36 @@ def watch(guard: Guard, *, log: Callable[[str], None] = print) -> None:
 
     debouncer = Debouncer(guard.cfg.settle_seconds)
     last_scan = time.monotonic()
+    retry_at: dict[str, float] = {}
+    retries: dict[str, int] = {}
+    told = False  # one notice per outage, not one per file
     try:
         while True:
             try:
-                debouncer.touch(sink.get(timeout=0.5), time.monotonic())
+                path = sink.get(timeout=0.5)
+                retry_at.pop(path, None)  # it changed or arrived again: start afresh
+                retries.pop(path, None)
+                debouncer.touch(path, time.monotonic())
                 continue  # drain the queue before checking readiness
             except queue.Empty:
                 pass
+            now = time.monotonic()
+            for path in [p for p, due in retry_at.items() if now >= due]:
+                del retry_at[path]
+                debouncer.touch(path, now)
             for path in debouncer.ready(time.monotonic(), _size):
                 verdict = guard.inspect(Path(path))
                 log(explain(verdict))
                 last_scan = time.monotonic()
+                if verdict.status == "error" and _size(path) is not None:
+                    if retries.get(path, 0) < RETRY_LIMIT:
+                        retries[path] = retries.get(path, 0) + 1
+                        retry_at[path] = last_scan + RETRY_DELAY
+                    if not told and guard.cfg.notify:
+                        notify("Thornwatch could not scan a download", f"{explain(verdict)} I will try again.")
+                        told = True
+                elif verdict.status in ("clean", "infected"):
+                    told = False
             idle = time.monotonic() - last_scan > guard.cfg.idle_timeout
             if idle and guard.engine.proc is not None and not len(debouncer):
                 log("idle: stopping the ClamAV engine to free memory")
